@@ -70,7 +70,13 @@ const userSchema=new mongoose.Schema({
         type:Boolean,
         default:false
     }  
-},{timestamps:true})
+},{timestamps:true, toJSON: { transform(_doc, ret) {
+    delete ret.password
+    delete ret.resetOtp
+    delete ret.otpExpires
+    delete ret.isOtpVerified
+    return ret
+} }})
 
 const User=mongoose.model("User",userSchema)
 export default User

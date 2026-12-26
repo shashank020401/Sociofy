@@ -6,6 +6,12 @@ import loopSlice from "./loopSlice"
 import messageSlice from "./messageSlice"
 import socketSlice from "./socketSlice"
 const store = configureStore({
+    middleware: getDefaultMiddleware => getDefaultMiddleware({
+        serializableCheck: {
+            ignoredActions: ["socket/setSocket"],
+            ignoredPaths: ["socket.socket"]
+        }
+    }),
     reducer: {
         user: userSlice,
         post: postSlice,

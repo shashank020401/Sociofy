@@ -2,6 +2,7 @@ import sendMail from "../config/Mail.js"
 import genToken from "../config/token.js"
 import User from "../models/user.model.js"
 import bcrypt from "bcryptjs"
+import { cookieOptions } from "../config/origins.js"
 export const signUp=async (req,res)=>{
     try {
         const {name,email,password,userName}=req.body
@@ -30,10 +31,8 @@ export const signUp=async (req,res)=>{
         const token=await genToken(user._id)
 
         res.cookie("token",token,{
-            httpOnly:true,
-            maxAge:10*365*24*60*60*1000,
-            secure:false,
-            sameSite:"Strict"
+            ...cookieOptions,
+            maxAge:10*365*24*60*60*1000
         })
 
         return res.status(201).json(user)
@@ -61,10 +60,8 @@ export const signIn=async (req,res)=>{
         const token=await genToken(user._id)
 
         res.cookie("token",token,{
-            httpOnly:true,
-            maxAge:10*365*24*60*60*1000,
-            secure:false,
-            sameSite:"Strict"
+            ...cookieOptions,
+            maxAge:10*365*24*60*60*1000
         })
 
         return res.status(200).json(user)
@@ -77,7 +74,7 @@ export const signIn=async (req,res)=>{
 
 export const signOut=async (req,res)=>{
     try {
-        res.clearCookie("token")
+        res.clearCookie("token", cookieOptions)
         return res.status(200).json({message:"sign out successfully"})
     } catch (error) {
         return res.status(500).json({message:`signout error ${error}`})
@@ -117,10 +114,7 @@ export const verifyOtp=async (req,res)=>{
         return res.status(400).json({message:"invalid/expired otp"})
      }
 
-     user.isOtpVerified=true
-     user.resetOtp=undefined
-     user.otpExpires=undefined
-await user.save()
+     // The reset request must also prove possession of the unexpired OTP.
 return res.status(200).json({message:"otp verified"})
     } catch (error) {
          return res.status(500).json({message:`verify otp error ${error}`})
@@ -129,15 +123,20 @@ return res.status(200).json({message:"otp verified"})
 
 export const resetPassword=async (req,res)=>{
     try {
-        const {email,password}=req.body
+        const {email,password,otp}=req.body
         const user =await User.findOne({email})
-        if(!user || !user.isOtpVerified){
+        if(!user || typeof otp !== "string" || !user.resetOtp || user.resetOtp !== otp || !user.otpExpires || user.otpExpires <= Date.now()){
             return res.status(400).json({message:"otp verfication required"})
+        }
+        if(typeof password !== "string" || password.length < 6){
+            return res.status(400).json({message:"Password must be at least 6 characters"})
         }
 
         const hashedPassword=await bcrypt.hash(password,10)
         user.password=hashedPassword
         user.isOtpVerified=false
+        user.resetOtp=undefined
+        user.otpExpires=undefined
 await user.save()
 
 return res.status(200).json({message:"password reset successfully"})

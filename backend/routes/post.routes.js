@@ -1,13 +1,13 @@
 import express from "express"
 import isAuth from "../middlewares/isAuth.js"
 
-import { upload } from "../middlewares/multer.js"
+import { upload, validateMedia } from "../middlewares/multer.js"
 import { comment, getAllPosts,like, saved, uploadPost } from "../controllers/post.controllers.js"
 
 
 const postRouter=express.Router()
 
-postRouter.post("/upload",isAuth,upload.single("media"),uploadPost)
+postRouter.post("/upload",isAuth,upload.single("media"),validateMedia(),uploadPost)
 postRouter.get("/getAll",isAuth,getAllPosts)
 postRouter.get("/like/:postId",isAuth,like)
 postRouter.get("/saved/:postId",isAuth,saved)

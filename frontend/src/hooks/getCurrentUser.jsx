@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setFollowing, setUserData } from '../redux/userSlice'
 import { setCurrentUserStory } from '../redux/storySlice'
 
-function getCurrentUser() {
+function useGetCurrentUser() {
     const dispatch=useDispatch()
     const {storyData}=useSelector(state=>state.story)
   useEffect(()=>{
@@ -19,7 +19,7 @@ const fetchUser=async ()=>{
     }
 }
 fetchUser()
-  },[storyData])
+  },[dispatch])
 }
 
-export default getCurrentUser
+export default useGetCurrentUser

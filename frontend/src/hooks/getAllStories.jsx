@@ -5,11 +5,12 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setFollowing, setUserData } from '../redux/userSlice'
 import { setStoryList } from '../redux/storySlice'
 
-function getAllStories() {
+function useGetAllStories() {
     const dispatch=useDispatch()
     const {userData}=useSelector(state=>state.user)
      const {storyData}=useSelector(state=>state.story)
   useEffect(()=>{
+    if (!userData) return
 const fetchStories=async ()=>{
     try {
         const result=await axios.get(`${serverUrl}/api/story/getAll`,{withCredentials:true})
@@ -20,7 +21,7 @@ const fetchStories=async ()=>{
     }
 }
 fetchStories()
-  },[userData,storyData])
+  },[dispatch,userData])
 }
 
-export default getAllStories
+export default useGetAllStories

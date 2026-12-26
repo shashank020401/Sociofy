@@ -6,10 +6,12 @@ import { setFollowing, setUserData } from '../redux/userSlice'
 import { setCurrentUserStory } from '../redux/storySlice'
 import { setPrevChatUsers } from '../redux/messageSlice'
 
-function getPrevChatUsers() {
+function useGetPrevChatUsers() {
     const dispatch=useDispatch()
+    const {userData}=useSelector(state=>state.user)
     const {messages}=useSelector(state=>state.message)
   useEffect(()=>{
+    if (!userData) return
 const fetchUser=async ()=>{
     try {
         const result=await axios.get(`${serverUrl}/api/message/prevChats`,{withCredentials:true})
@@ -20,7 +22,7 @@ const fetchUser=async ()=>{
     }
 }
 fetchUser()
-  },[messages])
+  },[dispatch,userData])
 }
 
-export default getPrevChatUsers
+export default useGetPrevChatUsers

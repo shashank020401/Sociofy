@@ -5,10 +5,11 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setUserData } from '../redux/userSlice'
 import { setPostData } from '../redux/postSlice'
 
-function getAllPost() {
+function useGetAllPost() {
     const dispatch=useDispatch()
     const {userData}=useSelector(state=>state.user)
   useEffect(()=>{
+    if (!userData) return
 const fetchPost=async ()=>{
     try {
         const result=await axios.get(`${serverUrl}/api/post/getAll`,{withCredentials:true})
@@ -21,4 +22,4 @@ fetchPost()
   },[dispatch,userData])
 }
 
-export default getAllPost
+export default useGetAllPost

@@ -22,7 +22,7 @@ export const uploadPost = async (req, res) => {
         const populatedPost = await Post.findById(post._id).populate("author", "name userName profileImage")
         return res.status(201).json(populatedPost)
     } catch (error) {
-        return res.status(500).json({ message: `uploadPost error ${error}` })
+        return res.status(error.status || 500).json({ message: error.status === 502 ? error.message : 'Post upload failed.' })
     }
 }
 

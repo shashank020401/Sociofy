@@ -13,7 +13,10 @@
    next()
 
     } catch (error) {
-        return res.status(500).json({message:`is auth error ${error}`})
+        if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError" || error.name === "NotBeforeError") {
+            return res.status(401).json({message:"Session expired or invalid. Please sign in again."})
+        }
+        return res.status(500).json({message:"Authentication failed"})
     }
  }
 

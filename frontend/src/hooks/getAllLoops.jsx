@@ -6,11 +6,12 @@ import { setUserData } from '../redux/userSlice'
 import { setPostData } from '../redux/postSlice'
 import { setLoopData } from '../redux/loopSlice'
 
-function getAllLoops() {
+function useGetAllLoops() {
     const dispatch=useDispatch()
     const {userData}=useSelector(state=>state.user)
    
   useEffect(()=>{
+    if (!userData) return
 const fetchloops=async ()=>{
     try {
         const result=await axios.get(`${serverUrl}/api/loop/getAll`,{withCredentials:true})
@@ -23,4 +24,4 @@ fetchloops()
   },[dispatch,userData])
 }
 
-export default getAllLoops
+export default useGetAllLoops

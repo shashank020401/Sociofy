@@ -5,10 +5,11 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setNotificationData, setUserData } from '../redux/userSlice'
 import { setPostData } from '../redux/postSlice'
 
-function getAllNotifications() {
+function useGetAllNotifications() {
     const dispatch=useDispatch()
     const {userData}=useSelector(state=>state.user)
   useEffect(()=>{
+    if (!userData) return
 const fetchNotifications=async ()=>{
     try {
         const result=await axios.get(`${serverUrl}/api/user/getAllNotifications`,{withCredentials:true})
@@ -21,4 +22,4 @@ fetchNotifications()
   },[dispatch,userData])
 }
 
-export default getAllNotifications
+export default useGetAllNotifications

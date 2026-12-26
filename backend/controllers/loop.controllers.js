@@ -22,7 +22,7 @@ try {
     const populatedLoop=await Loop.findById(loop._id).populate("author","name userName profileImage")
     return res.status(201).json(populatedLoop)
 } catch (error) {
-    return res.status(500).json({message:`uploadloop error ${error}`})
+    return res.status(error.status || 500).json({message: error.status === 502 ? error.message : "Reel upload failed."})
 }
 }
 

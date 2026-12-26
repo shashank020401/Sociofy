@@ -5,10 +5,8 @@ import User from "../models/user.model.js"
 export const uploadStory = async (req, res) => {
     try {
         const user = await User.findById(req.userId)
-        if (user.story) {
-            await Story.findByIdAndDelete(user.story)
-            user.story = null
-        }
+        if (!user) return res.status(401).json({ message: 'Please sign in again' })
+        const previousStory = user.story
 
         const { mediaType } = req.body
 
@@ -23,11 +21,12 @@ export const uploadStory = async (req, res) => {
         })
         user.story = story._id
         await user.save()
+        if (previousStory) await Story.findByIdAndDelete(previousStory).catch(() => {})
         const populatedStory = await Story.findById(story._id).populate("author", "name userName profileImage")
             .populate("viewers", "name userName profileImage")
         return res.status(200).json(populatedStory)
     } catch (error) {
-        return res.status(500).json({ message: "story upload error" })
+        return res.status(error.status || 500).json({ message: error.status === 502 ? error.message : "Story upload failed. Please try again." })
     }
 }
 

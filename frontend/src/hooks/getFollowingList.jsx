@@ -5,10 +5,12 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setFollowing, setUserData } from '../redux/userSlice'
 import { setCurrentUserStory } from '../redux/storySlice'
 
-function getFollowingList() {
+function useGetFollowingList() {
     const dispatch=useDispatch()
+    const {userData}=useSelector(state=>state.user)
     const {storyData}=useSelector(state=>state.story)
   useEffect(()=>{
+    if (!userData) return
 const fetchUser=async ()=>{
     try {
         const result=await axios.get(`${serverUrl}/api/user/followingList`,{withCredentials:true})
@@ -18,7 +20,7 @@ const fetchUser=async ()=>{
     }
 }
 fetchUser()
-  },[storyData])
+  },[dispatch,userData])
 }
 
-export default getFollowingList
+export default useGetFollowingList

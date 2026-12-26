@@ -55,7 +55,7 @@ const handleStep3=async ()=>{
     try {
     
 
-        const result=await axios.post(`${serverUrl}/api/auth/resetPassword`,{email,password:newPassword},{withCredentials:true})
+        const result=await axios.post(`${serverUrl}/api/auth/resetPassword`,{email,password:newPassword,otp},{withCredentials:true})
         console.log(result.data)
         setLoading(false)
     } catch (error) {

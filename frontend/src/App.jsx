@@ -5,36 +5,36 @@ import SignIn from './pages/SignIn'
 import ForgotPassword from './pages/ForgotPassword'
 import Home from './pages/Home'
 import { useDispatch, useSelector } from 'react-redux'
-import getCurrentUser from './hooks/getCurrentUser'
-import getSuggestedUsers from './hooks/getSuggestedUsers'
+import useGetCurrentUser from './hooks/getCurrentUser'
+import useGetSuggestedUsers from './hooks/getSuggestedUsers'
 import Profile from './pages/Profile'
 import EditProfile from './pages/EditProfile'
 import Upload from './pages/Upload'
-import getAllPost from './hooks/getAllPost'
+import useGetAllPost from './hooks/getAllPost'
 import Loops from './pages/Loops'
-import getAllLoops from './hooks/getAllLoops'
+import useGetAllLoops from './hooks/getAllLoops'
 import Story from './pages/Story'
-import getAllStories from './hooks/getAllStories'
+import useGetAllStories from './hooks/getAllStories'
 import Messages from './pages/Messages'
 import MessageArea from './pages/MessageArea'
 import {io} from "socket.io-client"
 import { setOnlineUsers, setSocket } from './redux/socketSlice'
-import getFollowingList from './hooks/getFollowingList'
-import getPrevChatUsers from './hooks/getPrevChatUsers'
+import useGetFollowingList from './hooks/getFollowingList'
+import useGetPrevChatUsers from './hooks/getPrevChatUsers'
 import Search from './pages/Search'
-import getAllNotifications from './hooks/getAllNotifications'
+import useGetAllNotifications from './hooks/getAllNotifications'
 import Notifications from './pages/Notifications'
 import { setNotificationData } from './redux/userSlice'
-export const serverUrl="http://localhost:8000"
+export const serverUrl = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/+$/, "")
 function App() {
-   getCurrentUser()
-   getSuggestedUsers()
-   getAllPost()
-   getAllLoops()
-   getAllStories()
-   getFollowingList()
-   getPrevChatUsers()
-   getAllNotifications()
+   useGetCurrentUser()
+   useGetSuggestedUsers()
+   useGetAllPost()
+   useGetAllLoops()
+   useGetAllStories()
+   useGetFollowingList()
+   useGetPrevChatUsers()
+   useGetAllNotifications()
   const {userData,notificationData}=useSelector(state=>state.user)
    
     const {socket}=useSelector(state=>state.socket)
@@ -42,6 +42,7 @@ function App() {
  useEffect(()=>{
   if(userData){
     const socketIo=io(`${serverUrl}`,{
+      withCredentials: true,
       query:{
         userId:userData._id
       }
@@ -65,10 +66,12 @@ return ()=>socketIo.close()
  },[userData])
 
 
-socket?.on("newNotification",(noti)=>{
-  dispatch(setNotificationData([...notificationData,noti]))
-})
-
+useEffect(()=>{
+  if (!socket) return
+  const onNotification = (noti) => dispatch(setNotificationData([...notificationData, noti]))
+  socket.on("newNotification", onNotification)
+  return () => { socket.off("newNotification", onNotification) }
+},[socket, dispatch, notificationData])
   return (
     <Routes>
       <Route path='/signup' element={!userData?<SignUp/>:<Navigate to={"/"}/>}/>
